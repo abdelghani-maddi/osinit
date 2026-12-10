@@ -1,128 +1,34 @@
-# 🌍 Community Open Science Mapping Initiatives (COSMI) Hub
+# Community Open Science Mapping Initiatives (COSMI) Hub
 
-**COSMI Hub** is a web application designed to visualize, explore, and analyze global open science initiatives.  
-This dashboard integrates interactive maps, charts, and statistical analyses to help researchers, policymakers, and communities understand the distribution, categories, governance models, and collaborative networks behind open science projects worldwide.
+COSMI Hub is the OPENIT project's catalogue of open science initiatives. The dashboard maps initiatives by territory and describes their activities, governance and economic role. An initiative can cover several open science dimensions.
 
----
+[Open the dashboard](https://amcm.shinyapps.io/openit/)
 
-## 🚀 Features
+## Data
 
-- 📊 **Global Overview**  
-  An interactive summary of open science initiatives by category, including:
-  - Total count of initiatives.
-  - Category distribution (e.g. Journals, Tools, Policies, Community, Data, Repositories).
-  - A clickable map showing geographic distribution.
-  - Access to detailed initiative lists.
+The application reads one worksheet, `initiatives_master`, from the [COSMI Hub working spreadsheet](https://docs.google.com/spreadsheets/d/1o8r97sTmS3JQgwJD9kqpVm5WAucodZZqYOat5h8j-3o/edit#gid=143047838). It reads the sheet at startup and again when the data are refreshed. The R code builds the tables used in the maps, figures and data views from these records. Readers can use the contribution form in the dashboard to suggest an initiative or a correction.
 
-- 🌐 **Interactive Maps**  
-  Using Leaflet:
-  - View global initiatives by country.
-  - Bubble size represents initiative density.
-  - Pie charts visualize community governance models ("Yes" vs. "No").
+For analyses based on the 8 October 2026 release, cite the [dataset on Zenodo](https://doi.org/10.5281/zenodo.23233124). The archived file, `cosmihub_master_2026-10-08.csv`, contains 1,186 records and 71 columns and is available under CC BY 4.0. The working spreadsheet can change between releases.
 
-- 🔍 **Multiple Correspondence Analysis (MCA) & Clustering**  
-  Explore structural patterns:
-  - Visualize initiatives on MCA plots colored by `NonProfit` or `Category`.
-  - Hierarchical clustering (`Ward.D2`) to group initiatives by similarity.
-  - Access real-time cluster assignments in a shared Google Sheet.
+## Run locally
 
-- 📄 **About & FAQ Sections**  
-  Embedded documentation and frequently asked questions.
-
----
-
-## 🧑‍💻 Tech Stack
-
-- `R` and `Shiny`  
-- `shinydashboard` for UI components  
-- `leaflet` and `leaflet.minicharts` for interactive maps  
-- `ggplot2` and `plotly` for graphs  
-- `googlesheets4` for live data sync with Google Sheets  
-- `ade4`, `factoextra`, and `explor` for MCA and clustering  
-- `sf`, `rnaturalearth`, and `cartogram` for spatial data.
-
----
-
-## 🔗 Data Source
-
-The application connects in real time to a shared **Google Sheet**:
-
-```
-https://docs.google.com/spreadsheets/d/1F2T_VfKAxvvGdna-nMOrIErM6bZnMXiirzMnsx-7YZo/edit#gid=1136935931
-```
-
-This dataset lists and categorizes global open science initiatives, including attributes such as:
-- Name
-- Country
-- Latitude/Longitude
-- Governance model
-- Category
-- Nonprofit status.
-
----
-
-## ⚙️ Requirements
-
-- R (>= 4.2.0 recommended)
-- Required R packages:
-  ```r
-  shiny
-  shinydashboard
-  tidyverse
-  googlesheets4
-  ade4
-  factoextra
-  plotly
-  RColorBrewer
-  rnaturalearth
-  rnaturalearthdata
-  leaflet
-  leaflet.minicharts
-  sf
-  cartogram
-  ggforce
-  htmltools
-  explor
-  rsconnect
-  ```
-
-- A valid Google Sheets API JSON key (`cle.json`) is required for `googlesheets4` authentication.
-
----
-
-## 💡 Deployment
-
-- To run locally:
+From the repository directory, install the packages listed at the start of `app.R`, then run:
 
 ```r
 shiny::runApp()
 ```
 
-- To deploy online (via RStudio Connect / shinyapps.io):
+By default, the application reads the Google Sheet without signing in. To use another readable spreadsheet with the same schema, set `COSMI_SHEET_URL` before starting R.
+
+To load an Excel copy, keep the worksheet name `initiatives_master` and start the application with:
 
 ```r
-rsconnect::deployApp(appDir = "your/app/directory", appName = "openit")
+Sys.setenv(COSMI_USE_GOOGLE_SHEETS = "false", COSMI_LOCAL_DATA = "data/COSMIHUB.xlsx")
+shiny::runApp()
 ```
 
-Make sure your Google Sheets credentials are correctly set and your environment variables (`SHINY_APP_NAME`, `SHINY_APP_TOKEN`, `SHINY_APP_SECRET`) are loaded.
+If a Google Sheets request fails, the application also looks for a local workbook. It checks `COSMI_LOCAL_DATA` first, then looks for `COSMIHUB.xlsx` or `COSMIHUB (2).xlsx` in `data/` and in the application directory.
 
----
+## Deployment
 
-## 💬 About This Project
-
-This application is part of the **OPENIT Project**, an initiative by the **GEMASS research lab** to map and understand the landscape of open science infrastructures and practices worldwide.  
-The dashboard serves as both a research tool and an educational platform, aiming to foster transparency and collaboration in the open science ecosystem.
-
----
-
-## 📣 Contribute
-
-New initiatives can be proposed via the public form:  
-👉 [Add Initiatives & Enrich Data](https://forms.gle/ZSnK9XkaVMBnKfPS6)
-
----
-
-## 📄 License
-
-
-CCBY - 4.0
+To deploy to a configured shinyapps.io account, run `rsconnect::deployApp(appDir = ".", appName = "openit")`. Include the Excel workbook in the deployment if it will serve as a fallback. The map uses CARTO tiles and reads the tile key from `CARTO_BASEMAPS_API_KEY`.
